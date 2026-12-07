@@ -18,6 +18,13 @@ import MusicPlayer, {
 
 import { wedding } from "./config";
 
+const searchParams = new URLSearchParams(
+  window.location.search
+);
+
+const showWeddingGift =
+  searchParams.get("gift")?.trim().toLowerCase() !== "false";
+
 const activeSections = wedding.sections.filter((section) => {
   if (section.type === "gallery") {
     return wedding.gallery.length > 0;
@@ -25,8 +32,14 @@ const activeSections = wedding.sections.filter((section) => {
 
   if (section.type === "gift") {
     return (
-      wedding.accounts.length > 0 ||
-      (wedding.gift.showAddress && Boolean(wedding.gift.address))
+      showWeddingGift &&
+      (
+        wedding.accounts.length > 0 ||
+        (
+          wedding.gift.showAddress &&
+          Boolean(wedding.gift.address)
+        )
+      )
     );
   }
 
@@ -37,12 +50,16 @@ const activeSections = wedding.sections.filter((section) => {
   return true;
 });
 
-const navigationItems = wedding.navigation.items.filter((item) =>
-  activeSections.some((section) => section.id === item.id)
+const navigationItems = wedding.navigation.items.filter(
+  (item) =>
+    activeSections.some(
+      (section) => section.id === item.id
+    )
 );
 
 const hasNavigation =
-  wedding.navigation.enabled && navigationItems.length > 0;
+  wedding.navigation.enabled &&
+  navigationItems.length > 0;
 
 const themeStyle = {
   "--primary-color": wedding.theme.primary,
@@ -64,7 +81,9 @@ const themeStyle = {
 } as CSSProperties;
 
 export default function App() {
-  const [opened, setOpened] = useState(!wedding.opening.enabled);
+  const [opened, setOpened] = useState(
+    !wedding.opening.enabled
+  );
 
   const [active, setActive] = useState(
     navigationItems[0]?.id || "home"
@@ -75,11 +94,12 @@ export default function App() {
 
   const guest =
     (
-      new URLSearchParams(window.location.search).get("to") ||
+      searchParams.get("to") ||
       wedding.opening.defaultGuest
     )
       .trim()
-      .slice(0, 120) || wedding.opening.defaultGuest;
+      .slice(0, 120) ||
+    wedding.opening.defaultGuest;
 
   function openInvitation() {
     musicRef.current?.play();
@@ -112,12 +132,15 @@ export default function App() {
   }
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow =
+      document.body.style.overflow;
 
-    document.body.style.overflow = opened ? "" : "hidden";
+    document.body.style.overflow =
+      opened ? "" : "hidden";
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow =
+        previousOverflow;
     };
   }, [opened]);
 
@@ -125,7 +148,9 @@ export default function App() {
     if (!opened) return;
 
     const sections = Array.from(
-      mainRef.current?.querySelectorAll("section[id]") || []
+      mainRef.current?.querySelectorAll(
+        "section[id]"
+      ) || []
     );
 
     let frameId: number | null = null;
@@ -133,18 +158,26 @@ export default function App() {
     function updateActiveSection() {
       const center = window.innerHeight * 0.4;
 
-      let currentId = sections[0]?.id || "home";
+      let currentId =
+        sections[0]?.id || "home";
 
       for (const section of sections) {
-        if (section.getBoundingClientRect().top <= center) {
+        if (
+          section.getBoundingClientRect().top <= center
+        ) {
           currentId = section.id;
         }
       }
 
       const target =
-        wedding.navigation.aliases[currentId] || currentId;
+        wedding.navigation.aliases[currentId] ||
+        currentId;
 
-      if (navigationItems.some((item) => item.id === target)) {
+      if (
+        navigationItems.some(
+          (item) => item.id === target
+        )
+      ) {
         setActive(target);
       }
     }
@@ -160,15 +193,27 @@ export default function App() {
 
     updateActiveSection();
 
-    window.addEventListener("scroll", onScroll, {
-      passive: true,
-    });
+    window.addEventListener(
+      "scroll",
+      onScroll,
+      { passive: true }
+    );
 
-    window.addEventListener("resize", onScroll);
+    window.addEventListener(
+      "resize",
+      onScroll
+    );
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener(
+        "scroll",
+        onScroll
+      );
+
+      window.removeEventListener(
+        "resize",
+        onScroll
+      );
 
       if (frameId !== null) {
         window.cancelAnimationFrame(frameId);
@@ -182,13 +227,18 @@ export default function App() {
     if (!("IntersectionObserver" in window)) return;
 
     const sections =
-      mainRef.current?.querySelectorAll(".native-section");
+      mainRef.current?.querySelectorAll(
+        ".native-section"
+      );
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.classList.add("native-entered");
+            entry.target.classList.add(
+              "native-entered"
+            );
+
             observer.unobserve(entry.target);
           }
         }
@@ -206,11 +256,20 @@ export default function App() {
   }, [opened]);
 
   return (
-    <div className="wedding-app" style={themeStyle}>
-      <MusicPlayer ref={musicRef} visible={opened} />
+    <div
+      className="wedding-app"
+      style={themeStyle}
+    >
+      <MusicPlayer
+        ref={musicRef}
+        visible={opened}
+      />
 
       {opened && (
-        <main ref={mainRef} className="invitation">
+        <main
+          ref={mainRef}
+          className="invitation"
+        >
           {activeSections.map((section) => {
             switch (section.type) {
               case "video":
@@ -266,7 +325,10 @@ export default function App() {
       )}
 
       {!opened && (
-        <Opening guest={guest} onOpen={openInvitation} />
+        <Opening
+          guest={guest}
+          onOpen={openInvitation}
+        />
       )}
     </div>
   );
