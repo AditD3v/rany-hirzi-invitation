@@ -107,7 +107,7 @@ export const wedding = {
 
     volume: 0.7,
 
-    startAt: 0,
+    startAt: 32,
 
     loop: true,
   },
